@@ -1,0 +1,16 @@
+{
+  "name": "twgeo-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "謙哥的實戰基地｜台灣空間資料互動展示站（Astro + MapLibre 3D，100% 靜態）",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1 --port 18475"
+  },
+  "dependencies": {
+    "astro": "^5.18.2",
+    "maplibre-gl": "^5.24.1"
+  }
+}

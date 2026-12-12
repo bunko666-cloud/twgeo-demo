@@ -1,0 +1,98 @@
+---
+import '../styles/site.css';
+const base = import.meta.env.BASE_URL;
+const withBase = (p: string) => (base.endsWith('/') ? base : base + '/') + p;
+const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdGay6UW6-Xw1HPL-Al7JRINgw3BMBi_i1hDAhwkaWmwqPdbQ/viewform';
+---
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>謙哥的實戰基地｜台灣空間資料互動展示站</title>
+  <meta name="description" content="雙北 1,512 村里服務缺口、pgRouting 真實步行等時圈、信義區 OSM 3D 建物：100% 靜態、零商業地圖 API 的 MapLibre 互動展示。" />
+  <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
+</head>
+<body data-base={base}>
+  <header class="topbar">
+    <div class="brand">謙哥的實戰基地<span class="sep">｜</span>台灣空間資料互動展示站</div>
+    <nav>
+      <a href="https://bunko666-cloud.github.io/" target="_blank" rel="noopener">部落格首頁</a>
+      <a href="https://bunko666-cloud.github.io/courses/" target="_blank" rel="noopener">課程</a>
+      <a class="cta" href={FORM} target="_blank" rel="noopener">一對一課前確認表單</a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <aside class="panel" id="panel">
+      <section class="scenes" aria-label="場景切換">
+        <button class="scene-btn active" data-scene="1"><b>場景 1</b>雙北 1,512 村里醫療與生活機能缺口</button>
+        <button class="scene-btn" data-scene="2"><b>場景 2</b>pgRouting 真實步行等時圈 vs 500 m 直線圓</button>
+        <button class="scene-btn" data-scene="3"><b>場景 3</b>信義區 OSM 3D 建物（台北101 = 508 m）</button>
+      </section>
+
+      <section class="scene-ui" data-for="1">
+        <label>指標
+          <select id="metric">
+            <option value="service_gap_score">服務缺口分數（0–100，越高越缺）</option>
+            <option value="address_count">門牌數（住宅密度代理）</option>
+            <option value="nearest_hospital_m">最近醫院距離（m）</option>
+            <option value="nearest_clinic_m">最近診所距離（m）</option>
+          </select>
+        </label>
+        <label>行政區快速跳轉（41 區）
+          <select id="district"><option value="">— 雙北全區 —</option></select>
+        </label>
+        <p class="hint">點選村里看實測數值；右上角「3D／2D」切換柱狀與平面分級設色。</p>
+      </section>
+
+      <section class="scene-ui hidden" data-for="2">
+        <div class="btn-row">
+          <button class="chip" data-site="T101">台北101</button>
+          <button class="chip" data-site="DX">頂溪站（永和）</button>
+          <button class="chip" data-site="TSP">10 店 TSP 派工</button>
+        </div>
+        <fieldset class="toggles">
+          <legend>圖層</legend>
+          <label><input type="checkbox" data-zone="walk5" checked /> 步行 5 分鐘等時圈</label>
+          <label><input type="checkbox" data-zone="walk10" checked /> 步行 10 分鐘等時圈</label>
+          <label><input type="checkbox" data-zone="circle500" checked /> 500 m 直線圓</label>
+          <label><input type="checkbox" data-route="drive:TPE→T101" checked /> 開車 台北車站→台北101</label>
+          <label><input type="checkbox" data-route="walk:TPE→T101" /> 步行 台北車站→台北101</label>
+          <label><input type="checkbox" data-route="drive:BQ→T101" /> 開車 板橋站→台北101</label>
+          <label><input type="checkbox" data-route="tsp" checked /> 10 家 7-ELEVEN TSP 路線</label>
+        </fieldset>
+      </section>
+
+      <section class="scene-ui hidden" data-for="3">
+        <div class="btn-row">
+          <button class="chip" data-cam="t101">台北101 近景</button>
+          <button class="chip" data-cam="xinyi">信義區全景</button>
+          <button class="chip" data-cam="orbit">環繞 101</button>
+        </div>
+        <p class="hint">高度規則（階段七）：OSM <code>height</code> 標籤 ＞ <code>building:levels</code> × 3.2 m ＞ 預設 1 層 3.5 m。點選建物看高度來源。</p>
+      </section>
+
+      <section class="card" id="kpi" aria-live="polite"></section>
+      <section class="card legend" id="legend"></section>
+    </aside>
+
+    <div class="map-wrap">
+      <div id="map" role="region" aria-label="互動地圖"></div>
+      <div class="map-tools">
+        <button id="toggle3d" class="tool">2D</button>
+        <button id="toggleBase" class="tool">底圖：開</button>
+      </div>
+      <div id="status" class="status"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    資料授權：村里界、門牌、設施——<b>政府資料開放授權條款第 1 版（OGDL-TW-1.0）</b>；道路網與建物——<b>© OpenStreetMap contributors（ODbL 1.0）</b>；底圖——<b>內政部國土測繪中心 NLSC 通用版電子地圖 WMTS</b>。
+    分析：PostgreSQL 17 + PostGIS 3.5 + pgRouting 3.7 實算後匯出靜態 GeoJSON；地圖引擎 MapLibre GL JS（BSD-3-Clause，本站打包，無外部 CDN）。零商業地圖 API。
+  </footer>
+  <script>
+    import '../scripts/app.js';
+  </script>
+</body>
+</html>
